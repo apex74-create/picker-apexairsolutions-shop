@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Apex Airgun Picker — Price Landing Readout</title>
+<style>
+* { box-sizing: border-box; }
+
+/* Living background layer — the range at dusk through a settling scope
+   (air-guns world, the picker's own seat). Animated scene built in this
+   page's own code; generated clips are PENDING-GENERATION (see build
+   record). Canvas sits fixed behind the glass plates and never blocks
+   the picker. */
+#scope-bg {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+body {
+  margin: 0;
+  background: #241a20;
+  color: #23281f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+header, main, footer { position: relative; z-index: 1; }
+
+/* ---------- Header — a bolted glass plate over the range ---------- */
+header {
+  background: rgba(30, 70, 48, 0.88);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: #f7f1e3;
+  padding: 28px 20px 24px;
+  border-bottom: 3px solid rgba(201, 162, 39, 0.9);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+header .wrap { max-width: 880px; margin: 0 auto; }
+header h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: bold;
+  letter-spacing: 0.2px;
+}
+header p {
+  margin: 0;
+  font-size: 18px;
+  color: #e8dfc8;
+  max-width: 640px;
+}
+
+main { max-width: 880px; margin: 0 auto; padding: 8px 20px 40px; }
+
+/* ---------- Glass plates sliding over the living background ---------- */
+section {
+  margin-top: 26px;
+  background: rgba(255, 253, 246, 0.92);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(216, 207, 174, 0.9);
+  border-radius: 12px;
+  padding: 20px 22px 10px;
+  box-shadow: 0 8px 24px rgba(20, 14, 6, 0.28);
+  animation: plate-in 0.7s ease both;
+}
+section:nth-of-type(2) { animation-delay: 0.06s; }
+section:nth-of-type(3) { animation-delay: 0.12s; }
+section:nth-of-type(4) { animation-delay: 0.18s; }
+section:nth-of-type(5) { animation-delay: 0.24s; }
+section:nth-of-type(6) { animation-delay: 0.30s; }
+section:nth-of-type(7) { animation-delay: 0.36s; }
+@keyframes plate-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  section { animation: none; }
+}
+
+h2 {
+  font-size: 23px;
+  margin: 0 0 6px;
+  color: #1e4630;
+}
+.gold-rule {
+  border: 0;
+  border-top: 3px solid #c9a227;
+  margin: 0 0 14px;
+}
+
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+
+/* ---------- Promise boxes ---------- */
+.promise {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 4px;
+}
+.promise .box {
+  background: rgba(255, 253, 246, 0.96);
+  border: 2px solid #1e4630;
+  border-radius: 6px;
+  padding: 16px 14px 12px;
+  text-align: center;
+}
+.promise .big {
+  display: block;
+  font-size: 30px;
+  font-weight: bold;
+  color: #1e4630;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.promise .small {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ---------- Grade switcher ---------- */
+.switcher {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 12px;
+  flex-wrap: wrap;
+}
+.switcher button {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: bold;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 2px solid #1e4630;
+  border-radius: 6px;
+  background: #fffdf6;
+  color: #1e4630;
+  cursor: pointer;
+}
+.switcher button.active {
+  background: #1e4630;
+  color: #f7f1e3;
+}
+.grade-text {
+  background: #fffdf6;
+  border: 1px solid #d8cfae;
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+.grade-text p { margin: 0; }
+
+/* ---------- Picker table ---------- */
+.table-note {
+  font-size: 15px;
+  color: #4a4f42;
+  margin-bottom: 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fffdf6;
+  border: 1px solid #d8cfae;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 11px 12px;
+  border-bottom: 1px solid #e3dcc2;
+  font-size: 16px;
+}
+thead th {
+  background: #1e4630;
+  color: #f7f1e3;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+}
+tbody tr:last-child td { border-bottom: 0; }
+td.part { font-weight: bold; color: #1e4630; }
+td.read { white-space: normal; }
+.under-table {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #4a4f42;
+}
+
+/* ---------- Deal board ---------- */
+.deal-board {
+  background: rgba(239, 230, 207, 0.94);
+  border: 2px dashed #8a6d1f;
+}
+.deal-board h2 { color: #6b5310; }
+.deal {
+  background: #fffdf6;
+  border: 1px solid #c9b877;
+  border-radius: 6px;
+  padding: 14px 18px 6px;
+  margin-bottom: 14px;
+}
+.deal-part {
+  font-weight: bold;
+  color: #1e4630;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.deal-facts { margin-bottom: 8px; }
+
+/* ---------- Footer ---------- */
+footer {
+  border-top: 3px solid #c9a227;
+  background: rgba(30, 70, 48, 0.92);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: #e8dfc8;
+  padding: 20px;
+  text-align: center;
+  font-size: 15px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 700px) {
+  header h1 { font-size: 27px; }
+  .promise { grid-template-columns: repeat(2, 1fr); }
+  section { padding: 16px 14px 8px; }
+
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { display: none; }
+  tbody tr {
+    border-bottom: 2px solid #d8cfae;
+    padding: 10px 0 6px;
+  }
+  td { border-bottom: 0; padding: 3px 12px; }
+  td.lanes::before {
+    content: "Picker lanes: ";
+    font-weight: bold;
+    color: #4a4f42;
+  }
+  td.read::before {
+    content: "First-pass landed read: ";
+    font-weight: bold;
+    color: #4a4f42;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="scope-bg" aria-hidden="true"></canvas>
+
+<header>
+  <div class="wrap">
+    <h1>Apex Airgun Picker</h1>
+    <p>The price-landing readout for airgun parts and pieces — watch the comparison happen.</p>
+  </div>
+</header>
+
+<main>
+
+  <section>
+    <h2>What it is</h2>
+    <hr class="gold-rule" />
+    <p>This is the picker lane for Apex Airgun Parts &amp; Pieces. You say the part you need in your own words, and this page shows how the picker lands its price: the lanes it runs, the best landed price it found, and the source it found it at.</p>
+    <p>The part ships direct from an American warehouse to your door. No hunting shelf to shelf. No wondering what it costs after shipping.</p>
+  </section>
+
+  <section>
+    <h2>How the picker works</h2>
+    <hr class="gold-rule" />
+    <p>The picker checks the shelves you would check yourself, and more:</p>
+    <ul>
+      <li>The big stores: Walmart, Advance, and Pro Parts.</li>
+      <li>The maker itself — Crosman, Umarex, and that class of maker.</li>
+      <li>Airgun retailers, like Pyramyd AIR and Airgun Depot.</li>
+      <li>Online distributors.</li>
+      <li>General marketplaces — eBay first among them. The pickers run eBay like any other lane.</li>
+    </ul>
+    <p>The price you see is the <strong>best landed price</strong>. That means the whole price, with shipping already in it. There is no extra shipping charge added later.</p>
+    <p>Shipping is free from your seat, because it is already baked into the landed price. And every purchase earns <strong>purchase points</strong>.</p>
+  </section>
+
+  <section>
+    <h2>The promise, in four numbers</h2>
+    <hr class="gold-rule" />
+    <div class="promise">
+      <div class="box">
+        <span class="big">2 days</span>
+        <span class="small">Parts land in 2 days from an American warehouse, shipped.</span>
+      </div>
+      <div class="box">
+        <span class="big">72 hours</span>
+        <span class="small">The program window: 72 hours from order to door.</span>
+      </div>
+      <div class="box">
+        <span class="big">Day 5</span>
+        <span class="small">At day 5, a human being takes hold of your order.</span>
+      </div>
+      <div class="box">
+        <span class="big">7 days</span>
+        <span class="small">Never more than 7 days. Ever.</span>
+      </div>
+    </div>
+    <p style="margin-top: 14px;">The price you see is the whole price — tax, shipping, and every cost behind the part are already figured in, and nothing is added at the end. The part is already landed in the United States, duty paid, ready to ship.</p>
+    <p>Your order turns around in the time printed with the listing — and nothing on this assembly takes longer than 14 days.</p>
+  </section>
+
+  <section>
+    <h2>How we stand</h2>
+    <hr class="gold-rule" />
+    <p><strong>We never touch a part, and we never pay for shipping.</strong> The drop-ship assembly carries the part from the warehouse straight to your door.</p>
+    <p>What we carry is the price, the page, the guarantee, and the day-5 human being. That is our whole job, and we stand behind it.</p>
+  </section>
+
+  <section>
+    <h2>The grade, in your own words</h2>
+    <hr class="gold-rule" />
+    <p>When you ask for a part, you say the grade in your own query words. There are two grades:</p>
+    <div class="switcher">
+      <button type="button" id="btn-oem" class="active" onclick="showGrade('oem')">OEM replacement</button>
+      <button type="button" id="btn-generic" onclick="showGrade('generic')">Generic</button>
+    </div>
+    <div class="grade-text">
+      <p id="grade-text"><strong>OEM replacement</strong> means the part made to the original maker's standard — the same part the maker put in the gun, or the maker's own replacement for it. If you ask for OEM, the picker looks for OEM. Nothing else gets quietly put in its place.</p>
+    </div>
+    <p style="margin-top: 12px;">The picker never quietly swaps one grade for the other. The grade you ask for is the grade the picker hunts.</p>
+  </section>
+
+  <section>
+    <h2>The picker table</h2>
+    <hr class="gold-rule" />
+    <p class="table-note">Picker first pass — checked December 4, 2026. These are the staple airgun parts, the lanes the picker runs for each one, and the first-pass landed read.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Part</th>
+          <th>Picker lanes</th>
+          <th>First-pass landed read</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="part">12-gram CO2 cartridges, 40-count box (Crosman Powerlet)</td>
+          <td class="lanes">Walmart · the maker (Crosman) · airgun retailers · distributors</td>
+          <td class="read">$18.63 at KYGUNCO — checked December 4, 2026</td>
+        </tr>
+        <tr>
+          <td class="part">.177 caliber pellets, domed, 1,250-count box (Crosman Premier)</td>
+          <td class="lanes">the maker (Crosman) · airgun retailers · distributors · marketplaces</td>
+          <td class="read">$25.99 at KYGUNCO — checked December 4, 2026</td>
+        </tr>
+        <tr>
+          <td class="part">PCP hand pump, 4,500 psi, with filter</td>
+          <td class="lanes">airgun retailers · the maker · distributors · marketplaces</td>
+          <td class="read">$42.41 at VEVOR.com (3-stage) — checked December 4, 2026</td>
+        </tr>
+        <tr>
+          <td class="part">Rifle magazine — Benjamin Marauder .22, 10-shot</td>
+          <td class="lanes">the maker (Benjamin/Crosman) · airgun retailers · distributors</td>
+          <td class="read">$14.99 at BattleHawk Armory — checked December 4, 2026</td>
+        </tr>
+        <tr>
+          <td class="part">.22 caliber pellets, 500-count tin</td>
+          <td class="lanes">the maker · airgun retailers · distributors · marketplaces</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">Seal and O-ring kit (the rubber rings that keep the air in)</td>
+          <td class="lanes">the maker · airgun retailers · distributors · marketplaces</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">Mainspring for a break-barrel rifle</td>
+          <td class="lanes">the maker · airgun retailers · distributors</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">Valve and valve stem (PCP and CO2 guns)</td>
+          <td class="lanes">the maker · airgun retailers · distributors · marketplaces</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">Fill probe and adapter set (how the air gets in)</td>
+          <td class="lanes">airgun retailers · the maker · distributors · marketplaces</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">Pump filter — oil-water and moisture filter for hand pumps</td>
+          <td class="lanes">airgun retailers · distributors · marketplaces</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">Scope mounts and rings (11mm dovetail and Picatinny)</td>
+          <td class="lanes">Walmart · airgun retailers · distributors · marketplaces</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+        <tr>
+          <td class="part">88/90-gram CO2 cartridges (the big ones, for rifles that take them)</td>
+          <td class="lanes">Walmart · the maker · airgun retailers · distributors</td>
+          <td class="read">Picker runs at order time</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="under-table">Prices move; a first-pass read is the picker's read on the day it was checked — the picker runs again at order time and the price it lands then is the price paid.</p>
+  </section>
+
+  <section class="deal-board">
+    <h2>Sourced deals — the deal board</h2>
+    <hr class="gold-rule" />
+    <p>These are straight deals the picker found on eBay. They are shown with their real terms — price plus postage equals the landed figure, and the seller's own delivery window.</p>
+    <p>A deal sits on this board, not under the program promise, when its delivery window cannot carry the 72-hour program — no marketplace deal gets dressed in a guarantee it cannot keep.</p>
+    <div class="deal">
+      <p class="deal-part">PCP hand pump, 4,500 psi (VEVOR, 3-stage/4-stage)</p>
+      <ul class="deal-facts">
+        <li><strong>Source:</strong> eBay</li>
+        <li><strong>Landed:</strong> $49.90 — that is $49.90 price plus $0.00 postage (free standard shipping)</li>
+        <li><strong>Ships from:</strong> Perth Amboy, New Jersey, United States</li>
+        <li><strong>Seller's delivery window:</strong> estimated December 8–12, read on December 4, 2026</li>
+        <li><strong>Why it is on the board:</strong> the window runs past the 72-hour program, so the program promise does not cover it — the deal is real, the terms are the seller's own.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>Apex Airgun Picker · An Apex Air Solutions storefront · Parts search runs through the Michigan Money Saver picker program.</footer>
+
+<script>
+var gradeText = {
+  oem: "<strong>OEM replacement</strong> means the part made to the original maker's standard — the same part the maker put in the gun, or the maker's own replacement for it. If you ask for OEM, the picker looks for OEM. Nothing else gets quietly put in its place.",
+  generic: "<strong>Generic</strong> means the part that does the same job without the maker's name on it. It fits and it works the same way, and it usually costs less. If you ask for Generic, the picker looks for Generic — and it will not quietly hand you an OEM part at an OEM price instead."
+};
+
+function showGrade(which) {
+  document.getElementById("grade-text").innerHTML = gradeText[which];
+  document.getElementById("btn-oem").className = (which === "oem") ? "active" : "";
+  document.getElementById("btn-generic").className = (which === "generic") ? "active" : "";
+}
+
+/* Background action — the range at dusk through a settling scope, drawn
+   in code: a big reticle drifts and settles over the field the way the
+   picker settles on a price, spinner targets downrange spin when a
+   pellet streak strikes, wind flags work on their poles. Lightweight
+   canvas; the picker never waits on it. Pauses when the tab is hidden. */
+(function () {
+  var cv = document.getElementById("scope-bg");
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext("2d");
+  var W = 0, H = 0, t = 0, running = true;
+  var spinners = [], streaks = [], flashes = [];
+  function size() {
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+    spinners = [];
+    for (var i = 0; i < 3; i++) {
+      spinners.push({ x: W * (0.22 + i * 0.24), y: H * 0.66, ang: i * 1.1, vel: 0 });
+    }
+  }
+  size();
+  window.addEventListener("resize", size);
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(frame);
+  });
+  function frame() {
+    if (!running) return;
+    t += 0.016;
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#33233d");
+    sky.addColorStop(0.45, "#a5572c");
+    sky.addColorStop(0.68, "#dda248");
+    sky.addColorStop(0.681, "#66743a");
+    sky.addColorStop(1, "#39471f");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+    /* sun low on the field */
+    ctx.fillStyle = "rgba(255,214,130,0.9)";
+    ctx.beginPath(); ctx.arc(W * 0.16, H * 0.60, 30, 0, 7); ctx.fill();
+    /* grass strokes swaying */
+    ctx.strokeStyle = "rgba(28,46,18,0.55)"; ctx.lineWidth = 2;
+    for (var g = 0; g < 36; g++) {
+      var gx = (g * 113) % W, gy = H * 0.74 + ((g * 61) % (H * 0.24));
+      var sway = Math.sin(t * 1.4 + g * 1.7) * 6;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + sway, gy - 15); ctx.stroke();
+    }
+    /* wind flags on their poles, working in the range breeze */
+    for (var f = 0; f < 2; f++) {
+      var fx = W * (0.38 + f * 0.34), fy = H * 0.46;
+      ctx.strokeStyle = "#241a10"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(fx, fy + H * 0.30); ctx.lineTo(fx, fy); ctx.stroke();
+      var flutter = Math.sin(t * 6 + f * 2.4) * 4;
+      ctx.fillStyle = f ? "rgba(201,162,39,0.95)" : "rgba(179,64,46,0.95)";
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + 34, fy + 7 + flutter);
+      ctx.lineTo(fx, fy + 15);
+      ctx.closePath(); ctx.fill();
+    }
+    /* spinner targets downrange — two paddles on a stand */
+    for (var i = 0; i < spinners.length; i++) {
+      var sp = spinners[i];
+      sp.ang += sp.vel;
+      sp.vel *= 0.988;
+      ctx.strokeStyle = "#241a10"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sp.x - 15, H * 0.86); ctx.lineTo(sp.x, sp.y); ctx.lineTo(sp.x + 15, H * 0.86); ctx.stroke();
+      ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.ang);
+      ctx.fillStyle = "#d8d3c8"; ctx.strokeStyle = "#5a5348"; ctx.lineWidth = 2;
+      for (var b = 0; b < 2; b++) {
+        ctx.save(); ctx.rotate(b * Math.PI);
+        ctx.beginPath(); ctx.arc(0, -17, 10, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#b3402e";
+      ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    /* pellet streaks striking the spinners */
+    if (Math.random() < 0.025 && spinners.length) {
+      var pick = spinners[Math.floor(Math.random() * spinners.length)];
+      streaks.push({ x: W + 20, y: pick.y - 17 + (Math.random() * 8 - 4), tx: pick.x, ty: pick.y - 17, v: 15 + Math.random() * 7, tg: pick });
+    }
+    for (var s = streaks.length - 1; s >= 0; s--) {
+      var st = streaks[s];
+      st.x -= st.v;
+      ctx.strokeStyle = "rgba(255,240,200,0.95)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(st.x + 18, st.y); ctx.lineTo(st.x, st.y); ctx.stroke();
+      if (st.x <= st.tx) {
+        st.tg.vel += 0.55;
+        flashes.push({ x: st.tx, y: st.ty, r: 3 });
+        streaks.splice(s, 1);
+      }
+    }
+    /* strike flashes */
+    for (var k = flashes.length - 1; k >= 0; k--) {
+      var fl = flashes[k];
+      fl.r += 2.2;
+      ctx.strokeStyle = "rgba(255,230,160," + Math.max(0, 0.9 - fl.r * 0.08) + ")"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.r, 0, 7); ctx.stroke();
+      if (fl.r > 12) flashes.splice(k, 1);
+    }
+    /* the scope reticle — drifts wide, then settles, breathing on the
+       settle, the way the picker settles on the landed price */
+    var settle = 0.5 + 0.5 * Math.sin(t * 0.35);
+    var amp = 26 - 20 * settle;
+    var cx = W * 0.70 + Math.sin(t * 0.8) * amp + Math.sin(t * 2.3) * 2.5;
+    var cy = H * 0.30 + Math.cos(t * 1.0) * amp * 0.7 + Math.cos(t * 2.9) * 2;
+    var R = Math.min(W, H) * 0.21;
+    ctx.strokeStyle = "rgba(18,18,18,0.55)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy); ctx.lineTo(cx - R * 0.18, cy);
+    ctx.moveTo(cx + R * 0.18, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy - R * 0.18);
+    ctx.moveTo(cx, cy + R * 0.18); ctx.lineTo(cx, cy + R);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(18,18,18,0.55)";
+    ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, 7); ctx.fill();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
